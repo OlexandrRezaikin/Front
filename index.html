@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="uk">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BotGuard for Telegram — Антифрод-аудит та захист каналів</title>
+    <style>
+         :root {
+            --bg: #0b1629;
+            --card: #12223d;
+            --border: #1e355c;
+            --accent: #38bdf8;
+            --accent-dark: #0284c7;
+            --text: #f1f5f9;
+            --muted: #94a3b8;
+            --green: #10b981;
+            --red: #ef4444;
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+        }
+        
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+        
+        .container {
+            max-width: 1080px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        header {
+            border-bottom: 1px solid var(--border);
+            padding: 16px 0;
+            position: sticky;
+            top: 0;
+            background: rgba(11, 22, 41, 0.92);
+            backdrop-filter: blur(8px);
+            z-index: 10;
+        }
+        
+        .nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 700;
+            font-size: 1.2rem;
+        }
+        
+        .nav-links {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            font-size: 0.95rem;
+            color: var(--muted);
+        }
+        
+        .nav-links a:hover {
+            color: var(--accent);
+        }
+        
+        .btn {
+            display: inline-block;
+            background: var(--accent);
+            color: #061021;
+            font-weight: 700;
+            padding: 12px 24px;
+            border-radius: 10px;
+            border: none;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 0.95rem;
+        }
+        
+        .btn:hover {
+            background: #7dd3fc;
+            transform: translateY(-1px);
+        }
+        
+        .btn-outline {
+            background: transparent;
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+        
+        .btn-outline:hover {
+            border-color: var(--accent);
+            background: rgba(56, 189, 248, 0.08);
+        }
+        
+        section {
+            padding: 72px 0;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        h1 {
+            font-size: 2.6rem;
+            line-height: 1.2;
+            margin-bottom: 16px;
+        }
+        
+        h2 {
+            font-size: 1.9rem;
+            margin-bottom: 12px;
+        }
+        
+        .subtitle {
+            color: var(--muted);
+            font-size: 1.1rem;
+            max-width: 680px;
+            margin-bottom: 32px;
+        }
+        
+        .badge {
+            display: inline-block;
+            background: rgba(56, 189, 248, 0.12);
+            color: var(--accent);
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+        
+        .hero {
+            text-align: center;
+            padding: 88px 0;
+        }
+        
+        .hero .subtitle {
+            margin: 0 auto 32px;
+        }
+        
+        .hero-actions {
+            display: flex;
+            gap: 14px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 24px;
+        }
+        
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+            gap: 24px;
+        }
+        
+        .grid-4 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+        }
+        
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 24px;
+        }
+        
+        .card h3 {
+            margin-bottom: 10px;
+            font-size: 1.15rem;
+        }
+        
+        .card p {
+            color: var(--muted);
+            font-size: 0.95rem;
+        }
+        
+        .problem-card {
+            border-left: 4px solid var(--red);
+        }
+        
+        .solution-card {
+            border-left: 4px solid var(--green);
+        }
+        
+        .proto-box {
+            background: #0e1b33;
+            border: 1px solid var(--accent);
+            border-radius: 18px;
+            padding: 28px;
+            box-shadow: 0 0 40px rgba(56, 189, 248, 0.08);
+        }
+        
+        .proto-controls {
+            display: grid;
+            grid-template-columns: 2fr 1fr auto;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        
+        @media (max-width: 700px) {
+            .proto-controls {
+                grid-template-columns: 1fr;
+            }
+            h1 {
+                font-size: 2rem;
+            }
+        }
+        
+        input,
+        select {
+            width: 100%;
+            padding: 12px 14px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: var(--bg);
+            color: var(--text);
+            font-size: 0.95rem;
+        }
+        
+        input:focus,
+        select:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+        
+        .presets {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+            align-items: center;
+        }
+        
+        .presets span {
+            font-size: 0.85rem;
+            color: var(--muted);
+        }
+        
+        .chip {
+            background: var(--card);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 5px 12px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            cursor: pointer;
+        }
+        
+        .chip:hover {
+            border-color: var(--accent);
+        }
+        
+        .bot-screen {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 20px;
+        }
+        
+        .metrics-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 14px;
+            margin: 16px 0;
+        }
+        
+        .metric {
+            background: var(--card);
+            padding: 14px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        
+        .metric strong {
+            display: block;
+            font-size: 1.4rem;
+            margin-top: 4px;
+        }
+        
+        .bar {
+            height: 12px;
+            background: var(--red);
+            border-radius: 999px;
+            overflow: hidden;
+            margin: 12px 0;
+        }
+        
+        .bar-fill {
+            height: 100%;
+            background: var(--green);
+            transition: width 0.5s ease;
+        }
+        
+        .raid-bar {
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .price {
+            font-size: 2rem;
+            font-weight: 800;
+            margin: 12px 0;
+            color: var(--accent);
+        }
+        
+        .price span {
+            font-size: 0.95rem;
+            color: var(--muted);
+            font-weight: 400;
+        }
+        
+        .plan-list {
+            list-style: none;
+            margin: 16px 0 24px;
+            color: var(--muted);
+            font-size: 0.92rem;
+        }
+        
+        .plan-list li {
+            margin-bottom: 8px;
+        }
+        
+        .plan-featured {
+            border: 2px solid var(--accent);
+        }
+        
+        .form-grid {
+            display: grid;
+            gap: 14px;
+            max-width: 520px;
+        }
+        
+        .success-msg {
+            display: none;
+            background: rgba(16, 185, 129, 0.15);
+            border: 1px solid var(--green);
+            color: #6ee7b7;
+            padding: 14px;
+            border-radius: 10px;
+            margin-top: 14px;
+        }
+        
+        footer {
+            padding: 32px 0;
+            color: var(--muted);
+            font-size: 0.9rem;
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <div class="container nav">
+            <div class="brand">
+                <svg width="34" height="34" viewBox="0 0 64 64" fill="none">
+        <path d="M32 4L10 13V30C10 44.5 19.4 57.6 32 61C44.6 57.6 54 44.5 54 30V13L32 4Z" fill="#0284c7" stroke="#38bdf8" stroke-width="3"/>
+        <rect x="20" y="21" width="24" height="17" rx="6" fill="#0b1629"/>
+        <path d="M25 30L30 35L41 23" stroke="#38bdf8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+                <span>BotGuard <span style="color: var(--accent); font-weight: 400;">for Telegram</span></span>
+            </div>
+            <div class="nav-links">
+                <a href="#problem">Проблема</a>
+                <a href="#prototype">Прототип MVP</a>
+                <a href="#features">Переваги</a>
+                <a href="#pricing">Тарифи</a>
+                <a href="#contact" class="btn" style="padding: 8px 16px;">Тестувати</a>
+            </div>
+        </div>
+    </header>
+
+    <section class="hero">
+        <div class="container">
+            <div class="badge">Антифрод-аналітика та захист 24/7</div>
+            <h1>Перевіряй Telegram-канали за 10 секунд і не зливай бюджет на ботів</h1>
+            <p class="subtitle">
+                BotGuard відокремлює живих підписників від «розумних» ботів, рахує реальну ціну перегляду («чесний CPM») та захищає канали від спам-рейдів у реальному часі.
+            </p>
+            <div class="hero-actions">
+                <a href="#prototype" class="btn">Спробувати інтерактивний прототип</a>
+                <a href="#contact" class="btn btn-outline">Отримати ранній доступ</a>
+            </div>
+        </div>
+    </section>
+
+    <section id="problem">
+        <div class="container">
+            <h2>Яку проблему вирішує BotGuard</h2>
+            <p class="subtitle">Стандартна статистика Telegram показує лише загальні цифри, за якими легко сховати накрутку.</p>
+            <div class="grid-2">
+                <div class="card problem-card">
+                    <h3>Проблема ринку</h3>
+                    <p style="margin-top: 10px;">
+                        • <strong>Злив рекламних бюджетів:</strong> «розумні» боти імітують перегляди й реакції, тому рекламодавець платить за порожній трафік.<br><br> • <strong>Години ручної роботи:</strong> закупникам доводиться вручну перевіряти графіки
+                        підписок і переглядів кожного каналу.<br><br> • <strong>Ризик бану та падіння охоплень:</strong> чесні адміни страждають від масових бот-атак конкурентів.
+                    </p>
+                </div>
+                <div class="card solution-card" id="solution">
+                    <h3>Рішення BotGuard</h3>
+                    <p style="margin-top: 10px;">
+                        • <strong>Експрес-аудит у месенджері:</strong> бот аналізує поведінкові патерни аудиторії та видає антифрод-вердикт за 10 секунд.<br><br> • <strong>Калькулятор «чесного CPM»:</strong> автоматично перераховує вартість 1000 показів
+                        лише на живу аудиторію.<br><br> • <strong>Модуль «Антирейд» 24/7:</strong> блокує хвилі спам-ботів на старті атаки, зберігаючи репутацію каналу.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="prototype">
+        <div class="container">
+            <h2>Інтерактивний MVP-прототип</h2>
+            <p class="subtitle">Перевірте роботу алгоритму на тестових каналах або введіть власні параметри закупівлі реклами.</p>
+
+            <div class="proto-box">
+                <div class="presets">
+                    <span>Тестові канали:</span>
+                    <button class="chip" onclick="loadPreset('@crypto_insider_ua', 4800)">@crypto_insider_ua (накручений)</button>
+                    <button class="chip" onclick="loadPreset('@kyiv_news_live', 6500)">@kyiv_news_live (чистий)</button>
+                    <button class="chip" onclick="loadPreset('@tech_digest_pro', 3200)">@tech_digest_pro (середній)</button>
+                </div>
+
+                <div class="proto-controls">
+                    <input type="text" id="channelInput" value="@crypto_insider_ua" placeholder="Введіть @username каналу">
+                    <input type="number" id="priceInput" value="4800" placeholder="Ціна реклами (грн)">
+                    <button class="btn" onclick="runAudit()">Запустити аудит</button>
+                </div>
+
+                <div class="bot-screen" id="botOutput">
+                    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+                        <div>
+                            <strong id="resTitle" style="font-size: 1.15rem;">Звіт для @crypto_insider_ua</strong>
+                            <div id="resVerdict" style="color: var(--red); font-weight: 600; margin-top: 4px;">⚠️ Високий ризик накрутки — виявлено перетин із ботофермою</div>
+                        </div>
+                        <span class="badge" style="margin: 0;">Час аналізу: 8.4 сек</span>
+                    </div>
+
+                    <div class="bar">
+                        <div class="bar-fill" id="liveBar" style="width: 38%;"></div>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; font-size: 0.85rem; color: var(--muted);">
+                        <span id="liveLabel">Жива аудиторія: 38%</span>
+                        <span id="botLabel">Боти та фрод: 62%</span>
+                    </div>
+
+                    <div class="metrics-row">
+                        <div class="metric">
+                            <span style="color: var(--muted); font-size: 0.85rem;">Заявлений CPM</span>
+                            <strong id="declaredCpm">400 грн</strong>
+                        </div>
+                        <div class="metric">
+                            <span style="color: var(--muted); font-size: 0.85rem;">Чесний CPM (живі)</span>
+                            <strong id="honestCpm" style="color: var(--red);">1 053 грн</strong>
+                        </div>
+                        <div class="metric">
+                            <span style="color: var(--muted); font-size: 0.85rem;">Переплата за фрод</span>
+                            <strong id="overpay" style="color: var(--red);">2 976 грн</strong>
+                        </div>
+                    </div>
+
+                    <div class="raid-bar">
+                        <div>
+                            <strong>Модуль захисту «Антирейд 24/7»:</strong>
+                            <span id="raidStatus" style="color: var(--green); margin-left: 6px;">Активний (останню атаку 420 ботів заблоковано)</span>
+                        </div>
+                        <button class="btn btn-outline" style="padding: 8px 14px; font-size: 0.85rem;" onclick="toggleRaid()">Перемкнути режим</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="features">
+        <div class="container">
+            <h2>Основні можливості та переваги</h2>
+            <p class="subtitle">Поєднуємо глибоку поведінкову аналітику з активним захистом каналу.</p>
+            <div class="grid-4">
+                <div class="card">
+                    <h3>Аудит за 10 секунд</h3>
+                    <p>Миттєвий аналіз графіків, реакцій та коментарів прямо в Telegram без сторонніх сайтів.</p>
+                </div>
+                <div class="card">
+                    <h3>Чесний CPM</h3>
+                    <p>Розрахунок реальної ціни тисячі живих показів для аргументованого торгу з адмінами.</p>
+                </div>
+                <div class="card">
+                    <h3>Радар ботоферм</h3>
+                    <p>Виявлення прихованих сіток накруток за перетином підозрілих акаунтів між різними каналами.</p>
+                </div>
+                <div class="card">
+                    <h3>Бейдж верифікації</h3>
+                    <p>Публічний статус «Перевірено BotGuard», який підвищує довіру рекламодавців до каналу.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="pricing">
+        <div class="container">
+            <h2>Тарифні плани</h2>
+            <p class="subtitle">Безкоштовний старт (3 перевірки на день) та гнучкі підписки під будь-який обсяг трафіку.</p>
+            <div class="grid-3">
+                <div class="card">
+                    <h3>Starter</h3>
+                    <div class="price">$19 <span>/ міс.</span></div>
+                    <p>Для невеликих каналів та початківців</p>
+                    <ul class="plan-list">
+                        <li>• Базовий антифрод-аналіз каналів</li>
+                        <li>• До 50 000 перевірок на місяць</li>
+                        <li>• Сповіщення про спам-ботів</li>
+                    </ul>
+                    <a href="#contact" class="btn btn-outline" style="width: 100%; text-align: center;">Обрати Starter</a>
+                </div>
+                <div class="card plan-featured">
+                    <div class="badge" style="margin-bottom: 8px;">Найпопулярніший</div>
+                    <h3>Pro</h3>
+                    <div class="price">$59 <span>/ міс.</span></div>
+                    <p>Для активних закупників і бізнесу</p>
+                    <ul class="plan-list">
+                        <li>• Поглиблений скоринг і «чесний CPM»</li>
+                        <li>• До 500 000 перевірок на місяць</li>
+                        <li>• Звіти-докази для замовників у 1 клік</li>
+                    </ul>
+                    <a href="#contact" class="btn" style="width: 100%; text-align: center;">Обрати Pro</a>
+                </div>
+                <div class="card">
+                    <h3>Agency</h3>
+                    <div class="price">$199+ <span>/ міс.</span></div>
+                    <p>Для рекламних агенцій і бірж</p>
+                    <ul class="plan-list">
+                        <li>• Мультиакаунтність та пакетна перевірка</li>
+                        <li>• Індивідуальні ліміти трафіку</li>
+                        <li>• Повна інтеграція через B2B API</li>
+                    </ul>
+                    <a href="#contact" class="btn btn-outline" style="width: 100%; text-align: center;">Зв'язатися з нами</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="contact" style="border-bottom: none;">
+        <div class="container">
+            <div class="grid-2">
+                <div>
+                    <h2>Отримати доступ до бета-версії</h2>
+                    <p class="subtitle">Залиште заявку, щоб безкоштовно перевірити перші 3 канали або підключити захист «Антирейд».</p>
+                    <p style="color: var(--muted); font-size: 0.95rem;">
+                        <strong>Telegram-бот:</strong> @BotGuardAuditBot<br>
+                        <strong>Підтримка засновника:</strong> @OlexandrRezaikin<br>
+                        <strong>Email:</strong> support@botguard.ua
+                    </p>
+                </div>
+                <div class="card">
+                    <form class="form-grid" onsubmit="submitLead(event)">
+                        <input type="text" id="leadName" required placeholder="Ваше ім'я">
+                        <input type="text" id="leadTg" required placeholder="Ваш нік у Telegram (@username)">
+                        <select id="leadRole">
+            <option value="buyer">Закупник реклами / Маркетолог</option>
+            <option value="admin">Власник / Адмін Telegram-каналу</option>
+            <option value="agency">Рекламна агенція або біржа</option>
+          </select>
+                        <button type="submit" class="btn">Зареєструватися на тест</button>
+                    </form>
+                    <div class="success-msg" id="successMsg">
+                        Дякуємо! Заявку прийнято — ми надішлемо доступ до тестового бота у ваш Telegram найближчим часом.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container">
+            © 2026 BotGuard for Telegram. Усі права захищено.
+        </div>
+    </footer>
+
+    <script>
+        const presets = {
+            '@crypto_insider_ua': {
+                live: 38,
+                views: 12000,
+                verdict: '⚠️ Високий ризик накрутки — виявлено перетин із ботофермою',
+                color: '#ef4444'
+            },
+            '@kyiv_news_live': {
+                live: 88,
+                views: 18500,
+                verdict: '✅ Канал верифіковано — висока частка живої аудиторії',
+                color: '#10b981'
+            },
+            '@tech_digest_pro': {
+                live: 67,
+                views: 9500,
+                verdict: '⚡ Помірний ризик — є незначний долив офферного трафіку',
+                color: '#f59e0b'
+            }
+        };
+
+        let raidOn = true;
+
+        function loadPreset(name, price) {
+            document.getElementById('channelInput').value = name;
+            document.getElementById('priceInput').value = price;
+            runAudit();
+        }
+
+        function runAudit() {
+            const channel = document.getElementById('channelInput').value.trim() || '@demo_channel';
+            const price = Math.max(100, Number(document.getElementById('priceInput').value) || 3000);
+            const data = presets[channel] || {
+                live: 54,
+                views: 10000,
+                verdict: '⚡ Виявлено 46% підозрілої активності — рекомендовано торг',
+                color: '#f59e0b'
+            };
+
+            const bots = 100 - data.live;
+            const declaredCpm = Math.round((price / data.views) * 1000);
+            const liveViews = data.views * (data.live / 100);
+            const honestCpm = Math.round((price / liveViews) * 1000);
+            const overpay = Math.round(price * (bots / 100));
+
+            document.getElementById('resTitle').textContent = 'Звіт для ' + channel;
+            const vEl = document.getElementById('resVerdict');
+            vEl.textContent = data.verdict;
+            vEl.style.color = data.color;
+
+            document.getElementById('liveBar').style.width = data.live + '%';
+            document.getElementById('liveLabel').textContent = 'Жива аудиторія: ' + data.live + '%';
+            document.getElementById('botLabel').textContent = 'Боти та фрод: ' + bots + '%';
+
+            document.getElementById('declaredCpm').textContent = declaredCpm.toLocaleString('uk-UA') + ' грн';
+            const hEl = document.getElementById('honestCpm');
+            hEl.textContent = honestCpm.toLocaleString('uk-UA') + ' грн';
+            hEl.style.color = data.live < 75 ? '#ef4444' : '#10b981';
+
+            const oEl = document.getElementById('overpay');
+            oEl.textContent = overpay.toLocaleString('uk-UA') + ' грн';
+            oEl.style.color = data.live < 75 ? '#ef4444' : '#10b981';
+        }
+
+        function toggleRaid() {
+            raidOn = !raidOn;
+            const status = document.getElementById('raidStatus');
+            if (raidOn) {
+                status.textContent = 'Активний (автоблокування спам-рейдів увімкнено)';
+                status.style.color = '#10b981';
+            } else {
+                status.textContent = 'Вимкнено (канал вразливий до бот-атак)';
+                status.style.color = '#ef4444';
+            }
+        }
+
+        function submitLead(e) {
+            e.preventDefault();
+            document.getElementById('successMsg').style.display = 'block';
+            e.target.reset();
+        }
+    </script>
+</body>
+
+</html>
